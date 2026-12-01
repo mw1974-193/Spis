@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spis firm - TMC</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #dcdcdc 0%, #f5f5f5 52%, #ffffff 100%);
+    }
+    body {
+      /* Wymuszenie wyświetlania na 125% w przeglądarce / monitorze */
+      zoom: 1.25;
+      width: 80vw;
+      height: 80vh;
+      overflow: hidden;
+      background: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: #171717;
+      display: flex;
+      padding: 24px 44px 28px 44px;
+      gap: 28px;
+      position: relative;
+    }
+
+    /* ================= TŁO: SZKIC BIUROWCA POD LOGAMI ================= */
+    .bg-sketch {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      mix-blend-mode: multiply;
+    }
+    .bg-sketch img {
+      width: 86%;
+      height: 88%;
+      object-fit: contain;
+      object-position: center center;
+      transform: translateX(12.8vw) scale(1.18);
+      transform-origin: center center;
+      filter: contrast(1.16) brightness(1.08);
+      opacity: 0.16;
+    }
+
+    /* ================= LEWA KOLUMNA (Logo TMC + Spis) ================= */
+    .left-panel {
+      flex: 0.78;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+      mix-blend-mode: multiply;
+    }
+
+    .tmc-logo-area {
+      height: 130px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      background: transparent;
+      mix-blend-mode: multiply;
+    }
+    .tmc-logo-area img {
+      max-height: 100%;
+      max-width: 340px;
+      object-fit: contain;
+      object-position: left top;
+      mix-blend-mode: multiply;
+    }
+    .tmc-placeholder {
+      font-size: 72px;
+      font-weight: 900;
+      font-style: italic;
+      color: #6b5b95;
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+
+    .directory-box {
+      color: #171717;
+      margin-top: 10px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .directory-title {
+      font-size: 40px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+      color: #171717;
+      border-bottom: 3px solid #171717;
+      padding-bottom: 6px;
+      display: inline-block;
+      width: fit-content;
+    }
+    .floor-group {
+      margin-bottom: 14px;
+    }
+    .floor-name {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 3px;
+      color: #171717;
+    }
+    .company-list {
+      list-style-type: disc;
+      padding-left: 30px;
+    }
+    .company-list li {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: #27272a;
+      white-space: nowrap;
+    }
+
+    /* ================= PRAWA KOLUMNA (Zegar, Data, Pogoda + Loga firm niżej) ================= */
+    .right-panel {
+      flex: 1.22;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+      mix-blend-mode: multiply;
+    }
+
+    .widget-box {
+      text-align: right;
+      color: #171717;
+      width: 100%;
+      max-width: 380px;
+      flex-shrink: 0;
+    }
+    #clock {
+      font-size: 50px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -1px;
+      color: #171717;
+    }
+    #date {
+      font-size: 15px;
+      color: #3f3f46;
+      margin: 5px 0 10px;
+      text-transform: capitalize;
+      font-weight: 600;
+    }
+    .weather-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+      border-top: 1px solid rgba(23, 23, 23, 0.2);
+      padding-top: 10px;
+    }
+    #weather-icon {
+      font-size: 52px;
+      line-height: 1;
+    }
+    .weather-info {
+      text-align: left;
+    }
+    #weather-temp {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: #171717;
+    }
+    #weather-desc {
+      font-size: 18px;
+      color: #52525b;
+      font-weight: 600;
+    }
+
+    /* Obszar na loga firm przesunięty niżej pod zegar i pogodę */
+    .logo-slider-container {
+      width: 100%;
+      flex-grow: 1;
+      margin-top: 16px;
+      background: transparent;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      opacity: 0;
+      transform: scale(0.98);
+      transition: opacity 0.85s ease-in-out, transform 0.85s ease-in-out;
+      pointer-events: none;
+    }
+
+    .logo-slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .logo-slide img {
+      width: 96%;
+      height: 92%;
+      max-width: 96%;
+      max-height: 92%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      filter: contrast(1.06) brightness(1.02);
+    }
+
+    .logo-fallback {
+      font-size: 46px;
+      font-weight: 800;
+      color: #3f3f46;
+      text-align: center;
+      width: 94%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TŁO: SZKIC BIUROWCA WYŚRODKOWANY WZGLĘDEM LOGA FIRM -->
+  <div class="bg-sketch">
+    <img src="szkic2..jpeg" alt="">
+  </div>
+
+  <!-- LEWA STRONA -->
+  <div class="left-panel">
+    <div class="tmc-logo-area">
+      <img src="logo-tmc.png" alt="Logo TMC" onload="processAndTrimLogo(this)" onerror="this.style.display='none'; document.getElementById('tmc-fallback').style.display='block';">
+      <div id="tmc-fallback" class="tmc-placeholder" style="display:none;">TMC</div>
+    </div>
+
+    <div class="directory-box">
+      <div class="directory-title">Spis firm</div>
+
+      <div class="floor-group">
+        <div class="floor-name">Piętro 4</div>
+        <ul class="company-list">
+          <li>Reck i Partnerzy - Obrok Kierkowski Gajewski Szostek</li>
+        </ul>
+      </div>
+
+      <div class="floor-group">
+        <div class="floor-name">Piętro 3</div>
+        <ul class="company-list">
+          <li>Alza Cargo Sp. z o.o.</li>
+        </ul>
+      </div>
+
+      <div class="floor-group">
+        <div class="floor-name">Piętro 2</div>
+        <ul class="company-list">
+          <li>Wojewódzki Inspektorat Nadzoru Budowlanego</li>
+          <li>PBS IT Sp. z o.o.</li>
+        </ul>
+      </div>
+
+      <div class="floor-group">
+        <div class="floor-name">Piętro 1</div>
+        <ul class="company-list">
+          <li>Wojewódzki Inspektorat Nadzoru Budowlanego</li>
+        </ul>
+      </div>
+
+      <div class="floor-group">
+        <div class="floor-name">Parter</div>
+        <ul class="company-list">
+          <li>Alpol Sp. z o.o.</li>
+          <li>Technobau Sp. z o.o.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRAWA STRONA -->
+  <div class="right-panel">
+    <div class="widget-box">
+      <div id="clock">--:--</div>
+      <div id="date">Ładowanie...</div>
+      <div class="weather-row">
+        <div id="weather-icon">☀️</div>
+        <div class="weather-info">
+          <div id="weather-temp">--°C</div>
+          <div id="weather-desc">Pobieranie pogody</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="logo-slider-container" id="logo-slider"></div>
+  </div>
+
+  <script>
+    const companies = [
+      {
+        name: "Alpol Sp. z o.o.",
+        logo: "logo-alpol.png"
+      },
+      {
+        name: "Technobau Sp. z o.o.",
+        logo: "logo-technobau.png"
+      },
+      {
+        name: "Wojewódzki Inspektorat Nadzoru Budowlanego",
+        logo: "logo-winb.png"
+      },
+      {
+        name: "PBS IT Sp. z o.o.",
+        logo: "logo-pbs.png"
+      },
+      {
+        name: "Alza Cargo Sp. z o.o.",
+        logo: "logo-alza.png"
+      },
+      {
+        name: "Reck i Partnerzy - Obrok Kierkowski Gajewski Szostek",
+        logo: "logo-reck.png"
+      }
+    ];
+
+    const sliderContainer = document.getElementById('logo-slider');
+
+    function processAndTrimLogo(imgElement) {
+      if (imgElement.dataset.cleaned) return;
+      try {
+        const w = imgElement.naturalWidth;
+        const h = imgElement.naturalHeight;
+        if (!w || !h) return;
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = w;
+        canvas.height = h;
+
+        ctx.drawImage(imgElement, 0, 0);
+        const imageData = ctx.getImageData(0, 0, w, h);
+        const data = imageData.data;
+
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        let hasContent = false;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+
+            if (r > 235 && g > 235 && b > 235) {
+              const whiteness = (r + g + b) / 3;
+              const alphaFactor = Math.max(0, (250 - whiteness) / 15);
+              data[i + 3] = Math.round(data[i + 3] * alphaFactor);
+            }
+
+            if (data[i + 3] > 20) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              hasContent = true;
+            }
+          }
+        }
+
+        ctx.putImageData(imageData, 0, 0);
+
+        if (hasContent && maxX > minX && maxY > minY) {
+          const trimW = maxX - minX + 1;
+          const trimH = maxY - minY + 1;
+          const trimmedCanvas = document.createElement('canvas');
+          trimmedCanvas.width = trimW;
+          trimmedCanvas.height = trimH;
+          trimmedCanvas.getContext('2d').drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+
+          imgElement.dataset.cleaned = "true";
+          imgElement.src = trimmedCanvas.toDataURL('image/png');
+        } else {
+          imgElement.dataset.cleaned = "true";
+          imgElement.src = canvas.toDataURL('image/png');
+        }
+      } catch (err) {
+      }
+    }
+
+    companies.forEach((company, index) => {
+      const slide = document.createElement('div');
+      slide.className = `logo-slide ${index === 0 ? 'active' : ''}`;
+      slide.innerHTML = `
+        <img src="${company.logo}" alt="${company.name}" onload="processAndTrimLogo(this)" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <div class="logo-fallback" style="display:none;">${company.name}</div>
+      `;
+      sliderContainer.appendChild(slide);
+    });
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.logo-slide');
+
+    setInterval(() => {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].classList.add('active');
+    }, 5000);
+
+    function updateTime() {
+      const d = new Date();
+      document.getElementById('clock').textContent = d.toLocaleTimeString('pl-PL', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      document.getElementById('date').textContent = d.toLocaleDateString('pl-PL', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    async function getWeather() {
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.2649&longitude=19.0238&current_weather=true');
+        const data = await res.json();
+        const temp = Math.round(data.current_weather.temperature);
+        const code = data.current_weather.weathercode;
+
+        let icon = "☀️";
+        let desc = "Słonecznie";
+
+        if (code === 1 || code === 2) {
+          icon = "⛅";
+          desc = "Częściowe zachmurzenie";
+        } else if (code === 3) {
+          icon = "☁️";
+          desc = "Pochmurno";
+        } else if (code >= 45 && code <= 48) {
+          icon = "🌫️";
+          desc = "Mgła";
+        } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+          icon = "🌧️";
+          desc = "Deszcz";
+        } else if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
+          icon = "❄️";
+          desc = "Śnieg";
+        } else if (code >= 95) {
+          icon = "⛈️";
+          desc = "Burza";
+        }
+
+        document.getElementById('weather-icon').textContent = icon;
+        document.getElementById('weather-temp').textContent = `${temp}°C`;
+        document.getElementById('weather-desc').textContent = desc;
+      } catch (e) {
+        document.getElementById('weather-desc').textContent = "Brak internetu";
+      }
+    }
+    getWeather();
+    setInterval(getWeather, 900000);
+  </script>
+
+</body>
+</html>
